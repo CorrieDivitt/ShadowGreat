@@ -13,7 +13,11 @@ is in the VERSION file):
     README.txt
 
 Only files tracked by git are taken, so build folders, saves, logs, config
-files and ROMs can't get in. Then every file is checked against YOUR ROM:
+files and ROMs can't get in. nesrecomp's and recomp-ui's pictures of other
+people's products (console logos, box art, screenshots) are left out, and our
+own art from packaging\\recomp-ui-art\\ takes the place of the three recomp-ui
+needs; the package is refused if it holds any other picture
+(see tools\\package_assets.py). Then every file is checked against YOUR ROM:
 the package is refused if any file contains a run of 32 bytes or more from
 the ROM (also when written out as hex numbers in a text file), has a ROM
 file name, or starts like a ROM. Give --rom once for each supported version
@@ -33,6 +37,8 @@ import sys
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import package_assets  # noqa: E402
 ROOT = os.path.dirname(HERE)
 ROM_NAMES = (".nes", ".unf", ".unif", ".fds", ".qd")
 LAUNCHER_FILES = ["ShadowgreatLauncher.exe", "SDL2.dll", "libc++.dll", "libunwind.dll", "fetch.py",
@@ -226,6 +232,8 @@ def main():
                     help="the build tools folder (for the SDL2 and llvm-mingw licence texts)")
     ap.add_argument("--allow-uncommitted", action="store_true",
                     help="package even if a project has changes that aren't committed")
+    ap.add_argument("--dist", default=os.path.join(ROOT, "dist"),
+                    help="where to put the Shadowgreat folder and the zip")
     args = ap.parse_args()
 
     with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as f:
@@ -234,7 +242,8 @@ def main():
         fail("VERSION should look like 1.0.0, not %r" % version)
     print("Shadowgreat %s" % version)
 
-    repos = [("source", ROOT, ()), ("nesrecomp", args.nesrecomp, ()), ("recomp-ui", args.recomp_ui, ())]
+    repos = [(name, repo, package_assets.skip_for(name))
+             for name, repo in (("source", ROOT), ("nesrecomp", args.nesrecomp), ("recomp-ui", args.recomp_ui))]
     versions = []
     for name, repo, _ in repos:
         if not os.path.isdir(os.path.join(repo, ".git")) and not os.path.isfile(os.path.join(repo, ".git")):
@@ -248,7 +257,7 @@ def main():
         if not os.path.isfile(os.path.join(args.launcher, f)):
             fail("%s is missing from %s. Build the launcher first." % (f, args.launcher))
 
-    dist = os.path.join(ROOT, "dist")
+    dist = os.path.abspath(args.dist)
     out = os.path.join(dist, "Shadowgreat")
     if os.path.isdir(out):
         shutil.rmtree(out)
@@ -261,6 +270,11 @@ def main():
     for name, repo, skip in repos:
         n = copy_repo(repo, os.path.join(out, name), skip)
         print("  %-10s %d files" % (name, n))
+    try:
+        n = package_assets.add_our_art(ROOT, os.path.join(out, "recomp-ui"))
+    except FileNotFoundError as e:
+        fail(str(e))
+    print("  %-10s %d pictures of our own in place of recomp-ui's" % ("art", n))
 
     # Licences
     lic = os.path.join(out, "LICENSES")
@@ -286,6 +300,11 @@ def main():
 
     with open(os.path.join(out, "README.txt"), "w", encoding="utf-8", newline="\r\n") as f:
         f.write(README % (version, "\n".join(versions)))
+
+    problems = package_assets.check_images(out, ROOT)
+    if problems:
+        fail("pictures that aren't ours to share:\n  " + "\n  ".join(problems))
+    print("Pictures: only our own and recomp-ui's UI icons.")
 
     for rom_path in args.rom:
         check_package(out, rom_path)

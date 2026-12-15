@@ -13,6 +13,9 @@ import sys
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import package_assets  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = ROOT.parent
 NESRECOMP = BASE / "nesrecomp"
@@ -150,11 +153,12 @@ def main():
 
     # Copy repositories
     print("Bundling Shadowgreat source...")
-    copy_git_repo(ROOT, app_dir / "source", skip_prefixes=("dist", "build"))
+    copy_git_repo(ROOT, app_dir / "source", skip_prefixes=package_assets.skip_for("source"))
     print("Bundling nesrecomp source...")
-    copy_git_repo(nesrecomp_dir, app_dir / "nesrecomp")
+    copy_git_repo(nesrecomp_dir, app_dir / "nesrecomp", skip_prefixes=package_assets.skip_for("nesrecomp"))
     print("Bundling recomp-ui source...")
-    copy_git_repo(recomp_ui_dir, app_dir / "recomp-ui")
+    copy_git_repo(recomp_ui_dir, app_dir / "recomp-ui", skip_prefixes=package_assets.skip_for("recomp-ui"))
+    package_assets.add_our_art(str(ROOT), str(app_dir / "recomp-ui"))
 
     # Desktop entry & Icon
     shutil.copy2(ROOT / "shadowgreat.desktop", app_dir / "shadowgreat.desktop")
@@ -178,6 +182,11 @@ cd "$HERE"
 exec "$HERE/usr/bin/ShadowgreatLauncher" "$@"
 """, encoding="utf-8")
     apprun.chmod(apprun.stat().st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
+
+    # Refuse pictures that aren't ours to share (see tools/package_assets.py)
+    problems = package_assets.check_images(str(app_dir), str(ROOT))
+    if problems:
+        sys.exit("PACKAGE REFUSED: pictures that aren't ours to share:\n  " + "\n  ".join(problems))
 
     # Build AppImage with appimagetool
     appimagetool = ensure_appimagetool()

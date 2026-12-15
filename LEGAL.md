@@ -52,6 +52,11 @@ Its bytes, and anything made from its bytes, are not ours to share.
 
       git config core.hooksPath .githooks
 
+- `tools/package.py` refuses a package that holds any picture not listed in
+  `tools/package_assets.py`. nesrecomp and recomp-ui carry logos, box art and
+  screenshots of other products; those stay out of our packages, and our own
+  art in `packaging/recomp-ui-art/` takes the place of the three images the
+  launcher needs.
 - If game material is committed by mistake, stop and remove it from the
   history before pushing.
 

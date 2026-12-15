@@ -1,5 +1,33 @@
 # Shadowgreat release notes
 
+## 1.1.1
+
+A packaging fix; the game plays the same as 1.1.0.
+
+### Fixed
+- **The download no longer includes other people's pictures.** The 1.1.0 zip carried every image in
+  the recomp-ui and nesrecomp repositories, which are shared by recomps for many consoles: console
+  logos, a photo of the NES controller, the Sonic the Hedgehog box art, the Tomba! disc label and
+  screenshots of other NES games. None of them were used by Shadowgreat except three in the launcher
+  window. Thanks to recompsoftware.com for spotting it.
+- The launcher's header logo and the controller picture on the Controls page are now Shadowgreat's
+  own art: the torch in the gate, the SHADOWGREAT wordmark and a plain drawn controller.
+- `tools/package.py` (and the Linux AppImage packager) now refuse to make a package that holds any
+  picture not on Shadowgreat's own list, so a future recomp-ui or nesrecomp update can't bring them
+  back unnoticed.
+
+### Install
+- **Windows:** download `Shadowgreat-1.1.1.zip` below, unzip it to a short path (for example
+  `C:\Games\Shadowgreat`), run `ShadowgreatLauncher.exe` and follow the steps.
+- **Linux / SteamOS:** build the launcher from source for now; the steps are under *Install* in the
+  README.
+
+### Updating from 1.1.0
+Unzip 1.1.1 over your 1.1.0 folder, start the launcher and press **Rebuild**. Your saves, settings,
+build tools and voice are kept. If you'd like the old pictures gone from your own copy too, delete
+the `recomp-ui\assets\consoles` and `recomp-ui\docs` folders and `nesrecomp\docs\assets` before
+unzipping; the new zip puts back everything the game needs.
+
 ## 1.1.0
 
 Shadowgreat now plays every European release of Shadowgate, with the narrator speaking their

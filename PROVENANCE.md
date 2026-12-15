@@ -38,6 +38,8 @@ Add a line whenever a new fact or source is used.
 | `shadowgate-map.toml` | Addresses, text table and cursor positions (no game bytes) | Data Crystal plus our own measurements, per entry |
 | `.gitignore`, `.gitattributes`, `.githooks/pre-commit` | Repository safety rules | Written for this project |
 | `README.md`, `LEGAL.md`, `PROVENANCE.md` | Documentation | Written for this project |
+| `packaging/recomp-ui-art/*.tga` | Launcher logo, fallback logo and controller picture, used in the package in place of recomp-ui's `brand_mark.tga`, `brand_nes.tga`, `pad_nes.tga` | Drawn by `tools/make_recomp_ui_art.py` from shapes and the Lato font (OFL-1.1), after the `shadowgreat.png` icon |
+| `tools/package_assets.py` | Which pictures a package may hold | Written for this project (1.1.1, after recompsoftware.com reported other projects' art in the 1.1.0 zip) |
 
 ## What is deliberately not here
 
